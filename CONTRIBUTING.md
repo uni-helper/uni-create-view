@@ -16,9 +16,9 @@ uni-create-view/
 ├── src/
 │   ├── extension.ts          # 插件入口，注册三个命令
 │   ├── command.ts            # 命令实现：输入框、名称与标题拆分、读配置、错误转提示
-│   ├── generate.ts           # 核心逻辑：创建 .vue 文件、向上查找并写入 pages.json（含分包）
+│   ├── generate.ts           # 核心逻辑：创建 .vue / .nvue / .uvue 文件、向上查找并写入 pages.json（含分包）
 │   ├── template.ts           # 模板来源：自定义模板文件或内置模板，ejs 渲染
-│   ├── templates/            # 八份内置模板：六份 vue（页面/组件 × vue2/vue3/composition-api）+ 两份 nvue
+│   ├── templates/            # 十份内置模板：六份 vue（页面/组件 × vue2/vue3/composition-api）+ 两份 nvue + 两份 uvue
 │   └── utils.ts              # 向上查找文件、覆盖确认、日志提示等工具
 ├── test/                     # node:test 用例，从 out/ 导入编译结果
 ├── public/                   # banner、logo 与 README 演示动图，随 vsix 打包
@@ -60,7 +60,7 @@ npm test             # 先 tsc 再 node --test
 
 #### 手工验证
 
-- 涉及生成逻辑的改动，在扩展开发宿主里实际创建一次页面 / 组件 / 分包页面，检查 `.vue` 文件内容与 `pages.json` 的写入结果。
+- 涉及生成逻辑的改动，在扩展开发宿主里实际创建一次页面 / 组件 / 分包页面，检查 `.vue` / `.nvue` / `.uvue` 文件内容与 `pages.json` 的写入结果。
 - 重点验证：已有 `pages.json` 中的注释不被破坏、重复创建不会写入重复条目、右键项目根目录时写入的是相对路径。
 
 ## 提交规范

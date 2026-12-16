@@ -27,7 +27,7 @@
 - 📦 可深度目录创建，写入 `pages.json` 后仍可保留注释
 - ✨ 可配置 `vue2 | vue3 | composition-api(vue2)` 模板，`vue3` 支持 `<script setup>`
 - 🎨 支持用自己写的模板文件替代内置模板（页面与组件各一份）
-- 📱 可切换生成 `.vue` 或 `.nvue`，nvue 用原生渲染对应的模板
+- 📱 可切换生成 `.vue`、`.nvue` 或 `.uvue`，nvue 和 uvue 使用对应的模板
 - 👕 可配置 `css | scss | less | stylus | sass` 预处理器类型
 - 🦾 `typescript` 为默认开发语言（可在设置中关闭）
 
@@ -68,6 +68,14 @@
 nvue 是 App 端的原生渲染，写法和 vue 页面有几处硬性差异：只有 flex 布局，`view` 默认宽高为 0，文字必须放在 `text` 里才能显示，字体大小和颜色只能设在 `text` 上。内置的 nvue 模板按这几条规则写了一份骨架：文字包在 `text` 里，根节点用 `flex: 1` 撑开并设了背景色，样式挂在固定的 `page-root` / `component-root` class 上（不用你输入的名称拼选择器）。脚本是选项式写法，`vue2` 和 `vue3` 都能跑，所以不会带 `<script setup>`。
 
 想要别的 nvue 骨架就用自定义模板，它优先于 nvue 模板，`.nvue` 后缀仍然生效。
+
+### uvue 页面与组件（uni-app x）
+
+打开 `create-uniapp-view.uvue` 后，生成的文件后缀是 `.uvue`，内容换成 uvue 模板。`pages.json` 里的 `path` 仍然不带扩展名，注册逻辑没有区别。`nvue` 和 `uvue` 不能同时打开，同时打开时插件报错并中止。
+
+uni-app x 蒸汽模式只支持组合式 API，所以内置 uvue 模板固定使用 `<script setup>`，不读取 `setup` 设置。非 web 平台不支持 CSS `scoped`，所以内置模板不输出 `scoped`。App 平台只支持 CSS 子集，文字必须放在 `<text>` 里才能显示，根节点样式挂在固定的 `page-root` / `component-root` class 上。
+
+`typescript` 打开时脚本写 `lang="ts"`，关闭时写 `lang="js"`。想换别的 uvue 模板骨架就用自定义模板，它优先于 uvue 模板，`.uvue` 后缀仍然生效。
 
 ## 自定义模板
 
@@ -137,6 +145,7 @@ nvue 是 App 端的原生渲染，写法和 vue 页面有几处硬性差异：�
 | `create-uniapp-view.customPageTemplate` | 空 | 自定义页面模板文件的路径，相对路径以工作区根为基准；留空则使用内置模板。设置后忽略 `template` |
 | `create-uniapp-view.customComponentTemplate` | 空 | 自定义组件模板文件的路径，相对路径以工作区根为基准；留空则使用内置模板。设置后忽略 `template` |
 | `create-uniapp-view.nvue` | `false` | 创建 nvue 页面或组件：生成 `.nvue` 文件并使用 nvue 模板 |
+| `create-uniapp-view.uvue` | `false` | 创建 uni-app x 页面或组件：生成 `.uvue` 文件并使用 uvue 模板；不能与 `nvue` 同时打开 |
 
 ## 命令
 
