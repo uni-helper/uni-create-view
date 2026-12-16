@@ -1,5 +1,14 @@
 # 改动日志
 
+## [2.4.0] - 2026-12-16
+
+- 新增 `create-uniapp-view.uvue` 配置项：开启后生成 `.uvue` 文件并使用 uvue 模板
+- 新增 uvue 页面与组件模板：固定使用 `<script setup>`，不输出 `scoped`，文字放在 `<text>` 中，根节点使用固定 class
+- uvue 模板按 `create-uniapp-view.typescript` 写入 `lang="ts"` 或 `lang="js"`，不读取 `template` 和 `setup` 配置
+- `create-uniapp-view.nvue` 与 `create-uniapp-view.uvue` 同时开启时报错并中止
+- 新增 uvue 模板与视图路径测试，同步更新 README、AGENTS.md 和 CONTRIBUTING.md
+- 更新开发依赖与 CI 工具链，最低 VS Code 版本调整为 `^1.150.0`
+
 ## [2.3.1] - 2026-11-01
 
 - 修复 CI 发布流程
