@@ -142,3 +142,102 @@ test('nvue: 自定义模板仍然拿到 setup 属性', () => {
   })
   assert.equal(output, '<script lang="ts" setup></script>')
 })
+
+test('uvue: 用 uvue 模板, 文字包在 text 里, 固定使用 setup 且不带 scoped', () => {
+  const output = createViewTemplate({
+    uvue: true,
+    name: 'demo',
+    typescript: true,
+    template: 'nonsense',
+    setup: false,
+    scoped: true,
+    styleType: 'css',
+  })
+  assert.match(output, /<text class="title">demo<\/text>/)
+  assert.match(output, /<script lang="ts" setup>/)
+  assert.match(output, /\.page-root \{/)
+  assert.doesNotMatch(output, /\bscoped\b/)
+  assert.doesNotMatch(output, /defineComponent/)
+})
+
+test('uvue: 关闭 typescript 时写 lang="js"', () => {
+  const output = createViewTemplate({
+    uvue: true,
+    name: 'demo',
+    typescript: false,
+    styleType: 'css',
+  })
+  assert.match(output, /<script lang="js" setup>/)
+})
+
+test('uvue: 页面与组件模板不同', () => {
+  const page = createViewTemplate({
+    uvue: true,
+    name: 'demo',
+    typescript: true,
+    styleType: 'css',
+  })
+  const component = createViewTemplate({
+    uvue: true,
+    name: 'demo',
+    typescript: true,
+    component: true,
+    styleType: 'css',
+  })
+  assert.match(page, /\.page-root \{/)
+  assert.match(component, /\.component-root \{/)
+  assert.doesNotMatch(component, /\.page-root \{/)
+  assert.notEqual(page, component)
+})
+
+test('uvue: 自定义模板仍然优先', () => {
+  const file = fixture('uvue-custom.txt', '<view>custom</view>')
+  assert.equal(createViewTemplate({ uvue: true, customTemplate: file, name: 'demo' }), '<view>custom</view>')
+})
+
+test('uvue: 自定义模板也能通过 scriptAttrs 拿到 js 语言属性', () => {
+  const file = fixture('uvue-custom-script.txt', '<script<%- options.scriptAttrs %>></script>')
+  const output = createViewTemplate({
+    uvue: true,
+    customTemplate: file,
+    name: 'demo',
+    template: 'vue3',
+    setup: true,
+    typescript: false,
+  })
+  assert.equal(output, '<script lang="js" setup></script>')
+})
+
+test('uvue: 根节点样式用固定 class, 不用用户输入拼选择器', () => {
+  const output = createViewTemplate({
+    uvue: true,
+    name: '2fa',
+    typescript: true,
+    styleType: 'css',
+  })
+  assert.match(output, /\.page-root \{/)
+  assert.doesNotMatch(output, /\.2fa/)
+})
+
+test('uvue: 生成的每一行都不以空格结尾', () => {
+  for (const component of [false, true]) {
+    for (const typescript of [false, true]) {
+      const output = createViewTemplate({
+        uvue: true,
+        name: 'demo',
+        component,
+        typescript,
+        styleType: 'css',
+      })
+      const bad = output.split('\n').filter(line => line !== line.trimEnd())
+      assert.deepEqual(bad, [], `uvue ${component ? '组件' : '页面'} ts=${typescript} 有行尾空格`)
+    }
+  }
+})
+
+test('nvue 与 uvue 不能同时启用', () => {
+  assert.throws(
+    () => createViewTemplate({ nvue: true, uvue: true, name: 'demo' }),
+    /不能同时启用 nvue 和 uvue/,
+  )
+})
