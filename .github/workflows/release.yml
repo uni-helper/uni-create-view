@@ -25,9 +25,7 @@ jobs:
 
       - run: vpx @vscode/vsce publish --oidc
 
-      - run: vpx ovsx@1.2.0 publish
-        env:
-          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+      - run: vpx ovsx publish --trusted-publishing
 
       - run: vpx changelogithub
         env:
