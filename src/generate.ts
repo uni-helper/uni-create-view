@@ -3,7 +3,7 @@ import path from 'node:path'
 import * as JSONC from 'comment-json'
 import slash from 'slash'
 import { resolveSubPackage } from './subpackage'
-import { createViewTemplate } from './template'
+import { createViewTemplate, resolveViewFileType } from './template'
 import { confirmOverwrite, isDirectory, upwardSearchFile } from './utils'
 import { viewPath } from './view-path'
 
@@ -33,6 +33,8 @@ export interface GenerateOptions {
   subcontract?: boolean
   /** 生成 .nvue 文件, 内容用 nvue 模板 */
   nvue?: boolean
+  /** 生成 .uvue 文件, 内容用 uvue 模板 */
+  uvue?: boolean
   /** 自定义模板文件的绝对路径, 为空则使用内置模板 */
   customTemplate?: string
 }
@@ -62,9 +64,10 @@ export async function generate(options: GenerateOptions): Promise<GenerateResult
   // #endregion
 
   // #region 生成模板
-  // 扩展名只影响文件名: pages.json 里的 path 不带扩展名, nvue 也不需要变
+  // 扩展名只影响文件名: pages.json 里的 path 不带扩展名, nvue 和 uvue 也不需要变
+  const viewType = resolveViewFileType(options)
   const relativePath = viewPath({ view: names.view, directory: options.directory, isIndex: options.nameType === 'index' })
-  const filePath = `${relativePath}.${options.nvue ? 'nvue' : 'vue'}`
+  const filePath = `${relativePath}.${viewType}`
   const targetPath = path.resolve(options.path, filePath)
   // 渲染提前到建目录/写文件之前: 模板缺失或 ejs 语法错误时不应留下目录或文件
   const template = createViewTemplate({ name: names.view, ...options })
